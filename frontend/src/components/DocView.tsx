@@ -41,6 +41,7 @@ export function DocView() {
   const [error, setError] = useState<string | null>(null);
   const [scale, setScale] = useState(DEFAULT_ZOOM);
   const [draft, setDraft] = useState<Selection | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [readAlong, setReadAlong] = useStored("read-along", false, parseBool);
   const { items, update, error: saveError, saving } = useAnnotations(id);
   const reader = useReader(id);
@@ -73,8 +74,8 @@ export function DocView() {
     const a = sorted[i];
     if (!a) return;
     cursor.current = i;
+    setActiveId(a.id);
     scrollTo(`ann-${a.id}`);
-    document.getElementById(`comment-${a.id}`)?.scrollIntoView({ block: "nearest" });
   };
   const goComment = (dir: 1 | -1) =>
     sorted.length && showComment((cursor.current + dir + sorted.length) % sorted.length);
@@ -169,13 +170,14 @@ export function DocView() {
       <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 overflow-auto">
-            <PdfViewer url={fileUrl(id)} scale={scale} annotations={items} readAlong={current} onSelect={setDraft} />
+            <PdfViewer url={fileUrl(id)} scale={scale} annotations={items} readAlong={current} activeId={activeId} onSelect={setDraft} onPick={setActiveId} />
           </div>
           <Player reader={reader} readAlong={readAlong} setReadAlong={setReadAlong} pages={meta?.pages ?? 0} />
         </div>
         <div className="flex w-80 shrink-0 flex-col border-l border-line bg-surface">
           <CommentPanel
             items={items}
+            activeId={activeId}
             draft={draft}
             onAdd={add}
             onCancel={() => setDraft(null)}

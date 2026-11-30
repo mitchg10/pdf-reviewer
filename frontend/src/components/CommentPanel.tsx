@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, INPUT } from "./ui";
 import { SeverityDot, SeverityPicker } from "./SeverityPicker";
 import type { Selection } from "./PdfViewer";
@@ -7,6 +7,7 @@ import type { Annotation, Severity } from "@/lib/types";
 
 type Props = {
   items: Annotation[];
+  activeId?: string | null;
   draft: Selection | null;
   onAdd: (a: Pick<Annotation, "comment" | "severity">) => void;
   onCancel: () => void;
@@ -49,9 +50,13 @@ function DraftForm({ draft, onAdd, onCancel }: Pick<Props, "onAdd" | "onCancel">
   );
 }
 
-function Item({ a, onChange, onDelete }: { a: Annotation } & Pick<Props, "onChange" | "onDelete">) {
+function Item({ a, active, onChange, onDelete }: { a: Annotation; active: boolean } & Pick<Props, "onChange" | "onDelete">) {
   return (
-    <li id={`comment-${a.id}`} className="flex flex-col gap-2 border-b border-line p-3">
+    <li
+      id={`comment-${a.id}`}
+      data-active={active}
+      className={`flex flex-col gap-2 border-b border-line border-l-4 p-3 ${active ? "border-l-series-1 bg-chip" : "border-l-transparent"}`}
+    >
       <div className="flex items-center gap-2 text-xs">
         <a href={`#page-${a.page}`} className="font-mono font-semibold hover:underline">
           #{a.number}
@@ -81,8 +86,11 @@ function Item({ a, onChange, onDelete }: { a: Annotation } & Pick<Props, "onChan
   );
 }
 
-export function CommentPanel({ items, draft, onAdd, onCancel, onChange, onDelete }: Props) {
+export function CommentPanel({ items, activeId, draft, onAdd, onCancel, onChange, onDelete }: Props) {
   const sorted = [...items].sort((a, b) => a.number - b.number);
+  useEffect(() => {
+    if (activeId) document.getElementById(`comment-${activeId}`)?.scrollIntoView({ block: "nearest" });
+  }, [activeId]);
   return (
     <aside aria-label="Comments" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       {draft && <DraftForm key={draft.text + draft.page} draft={draft} onAdd={onAdd} onCancel={onCancel} />}
@@ -91,7 +99,7 @@ export function CommentPanel({ items, draft, onAdd, onCancel, onChange, onDelete
       )}
       <ul>
         {sorted.map((a) => (
-          <Item key={a.id} a={a} onChange={onChange} onDelete={onDelete} />
+          <Item key={a.id} a={a} active={a.id === activeId} onChange={onChange} onDelete={onDelete} />
         ))}
       </ul>
     </aside>

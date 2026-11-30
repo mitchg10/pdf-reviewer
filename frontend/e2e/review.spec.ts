@@ -25,6 +25,10 @@ test("upload, comment, persist, export", async ({ page }) => {
   await expect(page.getByText("Saved")).toBeVisible();
   await expect(page.getByLabel("Comment 1", { exact: true })).toHaveValue("State N.");
   await page.reload();
+  // clicking the commented quote highlights its sidebar comment
+  const quoteBox = (await span.boundingBox())!;
+  await page.mouse.click(quoteBox.x + 2, quoteBox.y + quoteBox.height / 2);
+  await expect(page.locator('li[data-active="true"]')).toHaveCount(1);
   await expect(page.getByLabel("Comment 1", { exact: true })).toHaveValue("State N.");
   await expect(page.locator('[data-page="1"] .overlay')).toHaveCount(1);
 
@@ -116,4 +120,15 @@ test("keyboard shortcut key is visible and expands", async ({ page }) => {
   await expect(key).toBeInViewport();
   await key.click();
   await expect(page.getByText("Comment on selection or current sentence")).toBeInViewport();
+});
+
+test("sidebar collapses and restores", async ({ page }) => {
+  await page.goto("/");
+  const docs = page.getByRole("link", { name: "Documents" });
+  await page.getByRole("button", { name: "Hide sidebar" }).click();
+  await expect(docs).toBeHidden();
+  await page.reload();
+  await expect(docs).toBeHidden();
+  await page.getByRole("button", { name: "Show sidebar" }).click();
+  await expect(docs).toBeVisible();
 });

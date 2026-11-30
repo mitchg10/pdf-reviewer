@@ -41,6 +41,7 @@
   --color-line: var(--border);
   --color-chip: var(--chip);
   --color-danger: var(--danger);
+  --color-series-1: var(--series-1);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -69,4 +70,8 @@ body {
 }
 .react-pdf__Page__textContent {
   z-index: 2;
+}
+.overlay-active {
+  opacity: 0.7;
+  outline: 2px solid var(--series-1);
 }

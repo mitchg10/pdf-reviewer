@@ -17,17 +17,19 @@ type Props = {
   scale: number;
   annotations: Annotation[];
   readAlong?: ReadAlong;
+  activeId?: string | null;
   onSelect: (s: Selection) => void;
+  onPick: (id: string | null) => void;
 };
 
-type OverlayProps = { r: Rect; scale: number; color: string; anchor?: React.Ref<HTMLDivElement>; id?: string };
+type OverlayProps = { r: Rect; scale: number; color: string; anchor?: React.Ref<HTMLDivElement>; id?: string; active?: boolean };
 
-function Overlay({ r, scale, color, anchor, id }: OverlayProps) {
+function Overlay({ r, scale, color, anchor, id, active }: OverlayProps) {
   return (
     <div
       ref={anchor}
       id={id}
-      className="overlay"
+      className={active ? "overlay overlay-active" : "overlay"}
       style={{
         left: r.x0 * scale,
         top: r.y0 * scale,
@@ -53,7 +55,7 @@ export function readSelection(scale: number): Selection | null {
 }
 
 // ponytail: renders every page; virtualize if 100+ page documents get sluggish
-export default function PdfViewer({ url, scale, annotations, readAlong, onSelect }: Props) {
+export default function PdfViewer({ url, scale, annotations, readAlong, activeId, onSelect, onPick }: Props) {
   const [pages, setPages] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
   const readAlongAnchor = useRef<HTMLDivElement>(null);
@@ -61,15 +63,29 @@ export default function PdfViewer({ url, scale, annotations, readAlong, onSelect
     // "nearest" only scrolls when the sentence is off screen, so reading does not jitter the page
     readAlongAnchor.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [readAlong]);
-  const handleMouseUp = useCallback(() => {
-    const s = readSelection(scale);
-    if (s) onSelect(s);
-  }, [scale, onSelect]);
+  const handleMouseUp = useCallback(
+    (e: React.MouseEvent) => {
+      const s = readSelection(scale);
+      if (s) return onSelect(s);
+      // plain click: overlays are pointer-events:none, so hit-test the click against annotation rects
+      const pageEl = (e.target as Element).closest<HTMLElement>("[data-page]");
+      if (!pageEl) return;
+      const box = pageEl.getBoundingClientRect();
+      const x = (e.clientX - box.left) / scale;
+      const y = (e.clientY - box.top) / scale;
+      const hit = annotations.find(
+        (a) => a.page === Number(pageEl.dataset.page) && a.rects.some((r) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1),
+      );
+      onPick(hit?.id ?? null);
+    },
+    [scale, onSelect, onPick, annotations],
+  );
 
   return (
     <div onMouseUp={handleMouseUp} className="flex flex-col items-center gap-4 p-4">
       {loadError && <p className="text-danger text-sm">Could not load the PDF: {loadError}</p>}
       <Document
+        className="flex flex-col items-center gap-4"
         file={url}
         onLoadSuccess={(pdf) => setPages(pdf.numPages)}
         onLoadError={(e) => setLoadError(e.message)}
@@ -87,6 +103,7 @@ export default function PdfViewer({ url, scale, annotations, readAlong, onSelect
                     r={r}
                     scale={scale}
                     color={SEVERITY_COLOR[a.severity]}
+                    active={a.id === activeId}
                   />
                 )),
               )}
