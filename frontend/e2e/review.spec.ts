@@ -132,3 +132,19 @@ test("sidebar collapses and restores", async ({ page }) => {
   await page.getByRole("button", { name: "Show sidebar" }).click();
   await expect(docs).toBeVisible();
 });
+
+test("arrow keys skip to next / previous sentence", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('input[type="file"]').setInputFiles(SAMPLE);
+  await page.getByRole("link", { name: "sample.pdf" }).first().click();
+  await expect(page.getByText(/^\d+\/4$/)).toBeVisible();
+  await page.getByRole("button", { name: "Previous sentence" }).click();
+  await page.getByRole("button", { name: "Previous sentence" }).click();
+  await page.getByRole("button", { name: "Previous sentence" }).click();
+  await expect(page.getByText("1/4")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("3/4")).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByText("2/4")).toBeVisible();
+});

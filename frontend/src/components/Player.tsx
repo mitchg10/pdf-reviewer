@@ -41,13 +41,13 @@ export function Player({ reader, readAlong, setReadAlong, pages }: Props) {
       aria-label="Audio player"
       className="flex flex-wrap items-center gap-2 border-t border-line bg-surface px-4 py-2 text-sm"
     >
-      <Button variant="ghost" aria-label="Previous sentence" disabled={empty} onClick={() => jump(index - 1)}>
+      <Button variant="ghost" aria-label="Previous sentence" title="Previous sentence ( ← )" disabled={empty} onClick={() => jump(index - 1)}>
         ⏮
       </Button>
       <Button variant="primary" aria-label={playing ? "Pause" : "Play"} disabled={empty} onClick={toggle}>
         {playing ? (loading ? "…" : "Pause") : "Play"}
       </Button>
-      <Button variant="ghost" aria-label="Next sentence" disabled={empty} onClick={() => jump(index + 1)}>
+      <Button variant="ghost" aria-label="Next sentence" title="Next sentence ( → )" disabled={empty} onClick={() => jump(index + 1)}>
         ⏭
       </Button>
       <span className="font-mono text-xs text-muted">
