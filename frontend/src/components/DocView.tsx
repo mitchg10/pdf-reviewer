@@ -25,6 +25,7 @@ const MAX_ZOOM = 3;
 const DEFAULT_ZOOM = 1.25;
 const SHORTCUTS = [
   ["space", "Play / pause"],
+  ["←  →", "Previous / next sentence"],
   ["[  ]", "Slower / faster"],
   ["c", "Comment on selection or current sentence (pauses audio)"],
   ["n  p", "Next / previous comment"],
@@ -94,6 +95,8 @@ export function DocView() {
 
   useShortcuts({
     " ": reader.toggle,
+    ArrowLeft: () => reader.jump(reader.index - 1),
+    ArrowRight: () => reader.jump(reader.index + 1),
     "[": () => reader.setSpeed((s) => stepSpeed(s, -1)),
     "]": () => reader.setSpeed((s) => stepSpeed(s, 1)),
     n: () => goComment(1),
